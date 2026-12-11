@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BarSettings {
+  id              String   @id @default("default")
+  barName         String   @default("Bar do Vô")
+  eventSubtitle   String   @default("Aniversário • Cardápio & Comanda Digital")
+  pixKey          String   @default("")
+  pixBeneficiary  String   @default("")
+  isOrderingOpen  Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id           String      @id @default(uuid())
+  categoryId   String
+  category     Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  priceInCents Int
+  imageUrl     String?
+  isAvailable  Boolean     @default(true)
+  sortOrder    Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  orderItems   OrderItem[]
+}
+
+enum TabStatus {
+  OPEN
+  CLOSED
+}
+
+model Tab {
+  id           String    @id @default(uuid())
+  token        String    @unique @default(uuid())
+  accessCode   String
+  customerName String
+  status       TabStatus @default(OPEN)
+  createdAt    DateTime  @default(now())
+  closedAt     DateTime?
+  orders       Order[]
+  payments     Payment[]
+
+  @@index([accessCode, status])
+}
+
+enum OrderStatus {
+  RECEIVED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderCreator {
+  CUSTOMER
+  ADMIN
+}
+
+model Order {
+  id        String       @id @default(uuid())
+  tabId     String
+  tab       Tab          @relation(fields: [tabId], references: [id], onDelete: Cascade)
+  status    OrderStatus  @default(RECEIVED)
+  note      String?
+  createdBy OrderCreator @default(CUSTOMER)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  items     OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([tabId])
+}
+
+model OrderItem {
+  id                  String   @id @default(uuid())
+  orderId             String
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId           String?
+  product             Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productNameSnapshot String
+  unitPriceInCents    Int
+  quantity            Int
+}
+
+enum PaymentMethod {
+  PIX
+  CASH
+  CARD
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  tabId         String
+  tab           Tab           @relation(fields: [tabId], references: [id], onDelete: Cascade)
+  amountInCents Int
+  method        PaymentMethod @default(PIX)
+  note          String?
+  createdAt     DateTime      @default(now())
+
+  @@index([tabId])
+}

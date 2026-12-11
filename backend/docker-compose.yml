@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bar-fefe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-barfefe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-barfefe_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-barfefe}
+    volumes:
+      - barfefe_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-barfefe} -d ${POSTGRES_DB:-barfefe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bar-fefe-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3333}:3333"
+    environment:
+      PORT: 3333
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://${POSTGRES_USER:-barfefe}:${POSTGRES_PASSWORD:-barfefe_secret}@postgres:5432/${POSTGRES_DB:-barfefe}?schema=public
+      ADMIN_PIN: ${ADMIN_PIN:-1234}
+      JWT_SECRET: ${JWT_SECRET:-bar-fefe-secret-change-me}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    volumes:
+      - barfefe_uploads:/app/uploads
+
+volumes:
+  barfefe_pgdata:
+  barfefe_uploads:
