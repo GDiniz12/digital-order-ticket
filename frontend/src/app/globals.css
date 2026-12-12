@@ -26,6 +26,25 @@ body {
   .no-print {
     display: none !important;
   }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-only-qr,
+  .print-only-qr * {
+    visibility: visible !important;
+  }
+  .print-only-qr {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }
 
 @layer base {

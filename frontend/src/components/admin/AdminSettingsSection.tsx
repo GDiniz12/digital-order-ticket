@@ -177,9 +177,15 @@ export function AdminSettingsSection({
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
           {qrUrl && (
-            <div className="p-4 bg-white border-2 border-border rounded-base shadow-shadow">
+            <a
+              href={qrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir cardápio digital"
+              className="print-only-qr block p-4 bg-white border-2 border-border rounded-base shadow-shadow cursor-pointer touch-manipulation active:translate-y-0.5 transition-transform"
+            >
               <QRCodeSVG value={qrUrl} size={200} />
-            </div>
+            </a>
           )}
           <p className="font-mono text-xs break-all text-center opacity-80">
             {qrUrl}
