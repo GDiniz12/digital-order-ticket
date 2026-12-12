@@ -369,6 +369,7 @@ export default function AdminDashboardPage() {
               adminToken={adminToken}
               tabs={tabs}
               summary={tabsSummary}
+              categories={categories}
               onRefresh={() => fetchAllAdminData(adminToken)}
             />
           </TabsContent>
